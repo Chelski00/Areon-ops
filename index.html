@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi stand Areon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a site-planning wall that each partner can read in ten seconds
+   IDEA the printed campaign planning board pinned in a stand-builder's workshop
+   PICTURE a true-scale timeline from now to Ramadan: phases, the four mall stops, today
+   COLOUR plain black ground, white text, gold for milestones and actions, green for done, red only for late
+   TYPE Figtree 800 for figures and titles, Figtree 400/500 for text
+   LAYOUT compact title, then 4 tabs (Aperçu, Tâches, Ventes, Journal); tab bar fixed at the bottom on phones */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#f2f2f0;--mut:#9b9b97;--line:#262626;--band:#000;--gold:#C9A24A;--late:#ff7a6b;--card:#111;--chip:#1c1c1c;--ok:#3fae6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.top{background:var(--band);color:var(--ink);padding-bottom:10px}
+.wrap{max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px;font-weight:800;text-wrap:balance}
+.top .sub{color:var(--mut);margin:0;font-size:14px}
+.who-now{font-weight:600;color:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px;margin-top:22px}
+.fig1 b{display:block;font-size:clamp(26px,3.4vw,38px);font-weight:800;line-height:1;white-space:nowrap}
+.fig1 span{font-size:14px;color:var(--mut)}
+.tl{padding-top:0}
+.tlbox{background:#0d0d0d;border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px;overflow-x:auto}
+.tlin{min-width:720px;position:relative}
+.months{display:grid;font-size:13px;color:#b8c4be;border-bottom:1px solid #2a2a2a;padding-bottom:4px}
+.row{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:30px;border-bottom:1px solid #1a1a1a}
+.row .lbl{font-size:13px;color:#dfe7e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.track{position:relative;height:30px}
+.bar{position:absolute;top:8px;height:14px;border-radius:7px;background:#3d5a4f}
+.bar.esc{background:var(--gold);color:#16302A;font-size:11px;font-weight:800;line-height:14px;padding:0 5px;overflow:hidden;white-space:nowrap}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:7px}
+.today,.ms{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #ff8a5c;pointer-events:none}
+.ms{border-left:1px dashed var(--gold)}
+.mslab{position:absolute;top:2px;transform:translateX(4px);font-size:11px;color:var(--gold);white-space:nowrap}
+.todaylab{position:absolute;bottom:-18px;transform:translateX(-50%);font-size:11px;font-weight:800;color:#ff8a5c;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:22px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:5px;margin-right:6px;vertical-align:0}
+h2{font-size:24px;line-height:1.1;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.p{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.p:hover{border-color:var(--mut)}.p:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.p.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:var(--card)}
+.p span{display:block}
+.p .n{font-weight:800;display:flex;align-items:center;gap:8px}
+.p .n i{width:10px;height:10px;border-radius:50%;flex:none}
+.p .r{font-size:13px;color:var(--mut)}
+.meter{height:6px;background:var(--chip);border-radius:3px;margin-top:8px;overflow:hidden}
+.meter b{display:block;height:100%;border-radius:3px}
+.p .c{font-size:13px;margin-top:4px;color:var(--mut)}
+.p .c em{color:var(--late);font-style:normal;font-weight:600}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:14px;color:var(--mut)}
+.btn{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mut)}.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#000}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{font:500 14px Figtree,system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.phase{margin:0 0 18px}
+.phase h3{font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.phase h3 span{font-weight:500;color:var(--mut);font-size:14px;white-space:nowrap}
+.t{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.t input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--gold);cursor:pointer}
+.t .ti{font-weight:500}
+.t.done .ti{color:var(--mut);text-decoration:line-through}
+.t .meta{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+.t .meta i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.t .note{font-size:14px;color:var(--mut);margin-top:2px}
+.t .side{text-align:right;font-size:13px;white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:600;background:var(--chip)}
+.pill.doing{background:#3a2f10;color:#f0cf7a}.pill.done{background:#12301f;color:#7fd8a2}.pill.blocked{background:#3a1512;color:#ff9a8c}
+.pill.local{background:var(--gold);color:#000}
+.late{color:var(--late);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;position:sticky;top:16px}
+.panel h3{margin:0 0 6px;font-size:17px}
+.panel p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.panel ul{margin:0 0 12px;padding-left:18px;font-size:14px}
+.log{margin-top:22px}
+.log li{list-style:none;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.log ul{padding:0;margin:0}
+.log time{display:block;font-weight:800;font-size:13px}
+.empty{color:var(--mut);font-size:14px;padding:10px 0}
+.foot{font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dl a{font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.val{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+.val.ok{border-color:var(--ok);background:#0d1f15}
+.val .k{font-size:13px;color:var(--mut);font-weight:600}
+.val .v{font-weight:800;font-size:18px;line-height:1.2}
+.val .s{font-size:13px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;margin-bottom:18px}
+.kpis b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.05;white-space:nowrap}
+.kpis span{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table.inv{width:100%;border-collapse:collapse;font-size:15px}
+.inv th{font-size:13px;text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px;white-space:nowrap}
+.inv td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.inv td.n,.inv th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv .sm{display:none;font-size:12px;color:var(--mut);font-weight:400}
+@media(max-width:600px){.inv .hm{display:none}.inv .sm{display:block}.inv td,.inv th{padding:8px 4px}}
+.inv tr.best td{background:#211b0c}
+.stockbar{height:6px;background:var(--chip);border-radius:3px;min-width:70px;overflow:hidden}
+.stockbar b{display:block;height:100%;background:var(--ok)}
+.stockbar.low b{background:var(--late)}
+.typ{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px}
+.typ.voiture{background:#16273a;color:#8fc0ea}.typ.maison{background:#12301f;color:#7fd8a2}.typ.duo{background:#3a2f10;color:#f0cf7a}
+.days{margin-top:22px}
+.day{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.day .bars{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--chip)}
+.day .bars i{display:block;height:100%}
+.entry{margin-top:26px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.entry h3{margin:0 0 4px;font-size:17px}
+.entry p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px 14px}
+.egrid label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.egrid input,.entry input[type=date]{font:16px Figtree,system-ui,sans-serif;width:72px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.entry input[type=date]{width:auto;text-align:left}
+.erow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.ebtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tabs{position:sticky;top:0;z-index:20;background:#000;border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .wrap{display:flex;gap:4px}
+.tabs button{flex:1 1 0;max-width:180px;font:600 15px Figtree,system-ui,sans-serif;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;min-height:52px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button svg{width:20px;height:20px;flex:none}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--gold)}
+.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.tabs .badge{font-size:11px;background:var(--gold);color:#000;border-radius:9px;padding:0 6px;font-weight:800}
+.pane[hidden]{display:none}
+@media(max-width:700px){
+ .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding:0 0 env(safe-area-inset-bottom,0px)}
+ .tabs .wrap{gap:0}
+ .tabs button{flex-direction:column;gap:2px;font-size:12px;min-height:60px;border-bottom:0;border-top:3px solid transparent;max-width:none}
+ .tabs button.on{border-top-color:var(--gold)}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .toast{bottom:84px}
+ .top h1{font-size:26px}
+}
+.lock{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:#000;z-index:50}
+body.locked .lock{display:flex}
+body.locked>header,body.locked>nav,body.locked .pane,body.locked>footer,body.locked .abar{display:none!important}
+.lockbox{width:100%;max-width:340px;text-align:center}
+.lockbox h1{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:800}
+.lockbox p{color:var(--mut);margin:0 0 22px;font-size:15px}
+.code{font:800 28px Figtree,system-ui,sans-serif;letter-spacing:.3em;text-align:center;width:100%;min-height:60px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:var(--ink);padding:0 12px}
+.code:focus{outline:2px solid var(--gold);outline-offset:2px}
+.lockbox .btn{width:100%;margin-top:12px;min-height:52px;font-size:17px}
+.lerr{color:var(--late);min-height:22px;font-size:14px;margin-top:10px}
+.rem{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:var(--mut);margin-top:14px}
+.rem input{width:20px;height:20px;accent-color:var(--gold)}
+.abar{position:sticky;top:53px;z-index:19;background:#1a1405;border-bottom:1px solid #4a3a12;padding:8px max(5vw,16px)}
+.abar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.abar b{color:var(--gold)}
+.abar .btn{min-height:38px;font-size:14px;padding:0 12px}
+@media(max-width:700px){.abar{position:static;padding:8px 16px}.abar .btn{min-height:36px;font-size:13px}.abar .long{display:none}}
+.lockbtn{float:right;font:600 13px Figtree,system-ui,sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer;margin-top:4px}
+.aform{border:1px dashed #4a3a12;border-radius:12px;padding:14px;margin:0 0 16px;background:#0d0b05}
+.aform h3{margin:0 0 10px;font-size:15px;color:var(--gold)}
+.aform .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
+.ai{font:16px Figtree,system-ui,sans-serif;min-height:42px;padding:6px 10px;border:1px solid #333;border-radius:8px;background:#0d0d0d;color:var(--ink);width:100%}
+textarea.ai{min-height:90px;resize:vertical}
+.t .side select.ai,.t .side input.ai{min-height:36px;font-size:14px;padding:4px 6px;width:auto;margin-top:4px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+.modal.on{display:flex}
+.mbox{background:#111;border:1px solid #333;border-radius:14px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 8px;font-size:19px}
+.mbox ol{padding-left:20px;font-size:15px;line-height:1.6}
+.mbox .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:860px){.cols{grid-template-columns:1fr}.panel{position:static}}
+@media(max-width:600px){.row{grid-template-columns:110px 1fr}.t{grid-template-columns:28px minmax(0,1fr)}.t .side{grid-column:2;text-align:left}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body class="locked">
+<div class="lock" id="lock"><form class="lockbox" id="lockform" autocomplete="off">
+  <h1>Suivi Areon</h1>
+  <p>Entrez votre code d'accès.</p>
+  <input class="code" id="code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="Code d'accès" maxlength="12">
+  <button class="btn pri" id="go" type="submit">Entrer</button>
+  <label class="rem"><input type="checkbox" id="remember"> Rester connecté sur cet appareil</label>
+  <div class="lerr" id="lerr" role="alert"></div>
+</form></div>
+<header class="band top"><div class="wrap"><button class="lockbtn" id="lockbtn" type="button">Verrouiller</button>
+  <h1 id="title">Suivi du stand nomade Casablanca</h1>
+  <p class="sub"><span id="pname">Areon · From Car to Dar</span> · vue : <span class="who-now" id="viewname">tous les intervenants</span> · mis à jour le <span id="updated">…</span></p>
+</div></header>
+<nav class="tabs" aria-label="Sections"><div class="wrap" role="tablist">
+  <button type="button" role="tab" data-tab="apercu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h8"/></svg>Aperçu</button>
+  <button type="button" role="tab" data-tab="taches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>Tâches <span class="badge" id="tbadge" hidden></span></button>
+  <button type="button" role="tab" data-tab="ventes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ventes</button>
+  <button type="button" role="tab" data-tab="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Journal</button>
+</div></nav>
+<div class="abar" id="abar" hidden><div class="wrap"><span><b>Mode admin</b> · <span id="dirtytxt">aucune modification</span></span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pub" type="button">Publier<span class="long"> sur GitHub</span></button><button class="btn" id="codesbtn" type="button">Codes</button><button class="btn" id="discard" type="button">Annuler<span class="long"> les modifs</span></button></span></div></div>
+
+<div class="pane" data-pane="apercu">
+<section class="band"><div class="wrap"><div class="figs" id="figs" style="margin-top:0"></div></div></section>
+<section class="band tl"><div class="wrap">
+  <div class="tlbox"><div class="tlin" id="tl"></div></div>
+  <div class="legend"><span><i style="background:#3d5a4f"></i>Phase (vert vif = tâches faites)</span><span><i style="background:#C9A24A"></i>Escale dans un centre</span><span><i style="background:#ff8a5c;width:3px"></i>Aujourd'hui</span><span id="tlnote"></span></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Validation client</h2>
+  <div class="vals" id="vals"></div>
+</div></section>
+
+</div>
+
+<div class="pane" data-pane="taches" hidden>
+<section class="band"><div class="wrap">
+  <h2>Qui fait quoi</h2>
+  <div class="people" id="people"></div>
+  <div class="share"><span>Chaque intervenant reçoit son propre lien.</span><button class="btn" id="copylink" type="button">Copier le lien de cette vue</button></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2 id="tasktitle">Tâches</h2>
+    <div id="addtask"></div>
+    <div class="filters" id="filters"></div>
+    <div id="tasks"></div>
+  </div>
+  <aside>
+    <div class="panel" id="panel">
+      <h3>Vos cases cochées</h3>
+      <p>Cochez ce que vous avez terminé, puis envoyez-le à <span class="ownr">Spasud</span>, qui met le suivi à jour pour tout le monde.</p>
+      <div id="mine"></div>
+      <a class="btn pri" id="send" href="#" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none">Envoyer à <span class="ownr">Spasud</span> sur WhatsApp</a>
+      <button class="btn" id="copy" type="button" style="width:100%;margin-top:8px">Copier le message</button>
+      <p id="wahint" style="margin-top:10px"></p>
+    </div>
+  </aside>
+</div></section>
+</div>
+
+<div class="pane" data-pane="journal" hidden>
+<section class="band"><div class="wrap cols">
+  <div class="log" style="margin:0"><h2>Journal des mises à jour</h2><div id="addnote"></div><ul id="log"></ul></div>
+  <div class="log" style="margin:0"><h2>Documents</h2><div class="dl" id="docs"></div></div>
+</div></section>
+</div>
+
+<div class="pane" data-pane="ventes" hidden>
+<section class="band" id="ventes"><div class="wrap">
+  <h2>Ventes et stock sur le stand</h2>
+  <div class="kpis" id="skpis"></div>
+  <div class="scroll"><table class="inv" id="inv"></table></div>
+  <p class="s" id="pnote" style="font-size:13px;color:var(--mut);margin:8px 0 0"></p>
+  <div id="prodedit"></div>
+  <div class="days" id="days"></div>
+  <div class="entry">
+    <h3>Saisir les ventes du jour</h3>
+    <p>À remplir par l'hôtesse en fin de journée, puis à envoyer à <span class="ownr">Spasud</span>. Le tableau se met à jour après confirmation.</p>
+    <div class="erow"><label for="edate" style="font-size:14px;font-weight:600">Date</label><input type="date" id="edate"><span id="eesc" style="font-size:14px;color:var(--mut)"></span></div>
+    <div class="egrid" id="egrid"></div>
+    <div class="ebtn"><a class="btn pri" id="esend" href="#" style="display:flex;align-items:center;text-decoration:none">Envoyer les ventes sur WhatsApp</a><button class="btn" id="ecopy" type="button">Copier</button><button class="btn pri" id="eadd" type="button" hidden>Ajouter au tableau (admin)</button><button class="btn" id="eclear" type="button">Effacer</button></div>
+  </div>
+</div></section>
+</div>
+<footer class="band foot"><div class="wrap" id="foot"></div></footer>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY = 864e5;
+const d = (s) => new Date(s + 'T12:00:00');
+const fmt = (s) => d(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const today = new Date(); today.setHours(12, 0, 0, 0);
+const STATUS = { todo: 'À faire', doing: 'En cours', done: 'Fait', blocked: 'Bloqué' };
+const DOCS = [
+  ['livrables/Areon_Stand_Dossier_Technique.pdf', 'Dossier technique (PDF)'],
+  ['livrables/Areon_Stand_Cahier_Visuels.pdf', 'Cahier des visuels (PDF)'],
+  ['livrables/rendus/01_vue_3-4_facade_A.png', 'Rendu 3D principal'],
+  ['https://claude.ai/artifact/YNDb12GBMJvUbR1hqnSEfH', 'Stand en 3D interactif'],
+];
+let D, view = 'tout', filt = 'open', local = {};
+try { local = JSON.parse(localStorage.getItem('areon-ops-ticks') || '{}'); } catch (e) { local = {}; }
+const save = () => { try { localStorage.setItem('areon-ops-ticks', JSON.stringify(local)); } catch (e) {} };
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); };
+const who = (id) => D.stakeholders.find(s => s.id === id) || { name: id, color: '#888' };
+const isLate = (t) => t.status !== 'done' && d(t.due) < today;
+
+function figures(ts) {
+  const done = ts.filter(t => t.status === 'done').length;
+  const late = ts.filter(isLate).length;
+  const next = ts.filter(t => t.status !== 'done').sort((a, b) => a.due.localeCompare(b.due))[0];
+  const toOpen = Math.ceil((d(D.project.opening) - today) / DAY);
+  const f = [
+    [Math.round(100 * done / Math.max(1, ts.length)) + ' %', `${done} tâches faites sur ${ts.length}`],
+    [String(late), late === 1 ? 'tâche en retard' : 'tâches en retard'],
+    [next ? fmt(next.due) : '—', next ? 'prochaine échéance : ' + next.title : 'rien en attente'],
+    [toOpen > 0 ? 'J−' + toOpen : 'Ouvert', 'avant l\'ouverture (' + fmt(D.project.opening) + ')'],
+  ];
+  $('#figs').innerHTML = f.map(([b, s]) => `<div class="fig1"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+}
+
+function timeline() {
+  const s0 = d('2026-11-23'), s1 = d('2027-02-15');
+  const span = s1 - s0, pos = (s) => Math.max(0, Math.min(100, ((d(s) - s0) / span) * 100));
+  const months = [];
+  for (let m = new Date(2026, 10, 1); m < s1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) months.push(m);
+  const cols = months.map(m => Math.max(0, (Math.min(+new Date(m.getFullYear(), m.getMonth() + 1, 1), +s1) - Math.max(+m, +s0)) / span));
+  let h = `<div class="row" style="border:0"><div></div><div class="months" style="grid-template-columns:${cols.map(c => c + 'fr').join(' ')}">${months.map(m => `<span>${esc(m.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }))}</span>`).join('')}</div></div>`;
+  const overlay = () => {
+    let o = D.milestones.map(m => `<div class="ms" style="left:${pos(m.date)}%"></div>`).join('');
+    const tp = ((today - s0) / span) * 100;
+    if (tp >= 0 && tp <= 100) o += `<div class="today" style="left:${tp}%"></div>`;
+    return o;
+  };
+  h += `<div class="row"><div class="lbl">Jalons</div><div class="track" style="height:40px">${D.milestones.map((m, i) => `<span class="mslab" style="left:${pos(m.date)}%;top:${i % 2 ? 21 : 3}px">${esc(m.label)}</span>`).join('')}${overlay()}</div></div>`;
+  for (const p of D.phases) {
+    const ts = D.tasks.filter(t => t.phase === p.id && (view === 'tout' || t.who === view));
+    const pct = ts.length ? ts.filter(t => t.status === 'done').length / ts.length * 100 : 0;
+    let inner = '';
+    if (p.id === 'escales') inner = D.escales.map(e => `<div class="bar esc" style="left:${pos(e.start)}%;width:${pos(e.end) - pos(e.start)}%" title="${esc(e.site + ' · ' + fmt(e.start) + ' → ' + fmt(e.end))}">${esc(e.n + ' · ' + e.site)}</div>`).join('');
+    else inner = `<div class="bar" style="left:${pos(p.start)}%;width:${pos(p.end) - pos(p.start)}%"><div class="fill" style="width:${pct}%"></div></div>`;
+    h += `<div class="row"><div class="lbl">${esc(p.name)}</div><div class="track">${inner}${overlay()}</div></div>`;
+  }
+  const tp = ((today - s0) / span) * 100;
+  if (tp >= 0 && tp <= 100) h += `<div class="row" style="border:0;min-height:22px"><div></div><div class="track" style="height:22px"><span class="todaylab" style="left:${tp}%;bottom:auto;top:4px">aujourd'hui</span></div></div>`;
+  $('#tl').innerHTML = h;
+  $('#tlnote').textContent = D.project.note || '';
+}
+
+function people() {
+  const all = [{ id: 'tout', name: 'Tous les intervenants', role: 'Vue d\'ensemble', color: '#C9A24A' }, ...D.stakeholders];
+  $('#people').innerHTML = all.map(s => {
+    const ts = D.tasks.filter(t => s.id === 'tout' || t.who === s.id);
+    const done = ts.filter(t => t.status === 'done').length, late = ts.filter(isLate).length;
+    return `<button class="p${view === s.id ? ' on' : ''}" data-v="${esc(s.id)}" type="button"><span class="n"><i style="background:${esc(s.color)}"></i>${esc(s.name)}</span><span class="r">${esc(s.role)}</span>
+      <span class="meter"><b style="width:${ts.length ? done / ts.length * 100 : 0}%;background:${esc(s.color)}"></b></span>
+      <span class="c">${done} / ${ts.length} faites${late ? ` · <em>${late} en retard</em>` : ''}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.p').forEach(b => b.onclick = () => { location.hash = b.dataset.v === 'tout' ? '' : b.dataset.v; });
+}
+
+function tasks() {
+  const F = [['open', 'À traiter'], ['late', 'En retard'], ['doing', 'En cours'], ['done', 'Faites'], ['all', 'Toutes']];
+  $('#filters').innerHTML = F.map(([k, l]) => `<button type="button" class="${filt === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('');
+  document.querySelectorAll('#filters button').forEach(b => b.onclick = () => { filt = b.dataset.f; tasks(); });
+  const mineOnly = (t) => view === 'tout' || t.who === view;
+  const pass = (t) => filt === 'all' || (filt === 'open' && t.status !== 'done') || (filt === 'late' && isLate(t)) || (filt === 'doing' && t.status === 'doing') || (filt === 'done' && t.status === 'done');
+  let h = '';
+  for (const p of D.phases) {
+    const ts = D.tasks.filter(t => t.phase === p.id && mineOnly(t) && pass(t)).sort((a, b) => a.due.localeCompare(b.due));
+    if (!ts.length) continue;
+    h += `<div class="phase"><h3>${esc(p.name)}<span>${fmt(p.start)} → ${fmt(p.end)}</span></h3>` + ts.map(t => {
+      const w = who(t.who), loc = local[t.id];
+      const pill = loc && t.status !== 'done' ? `<span class="pill local">Coché ici, à confirmer</span>` : `<span class="pill ${esc(t.status)}">${esc(STATUS[t.status] || t.status)}</span>`;
+      const ctl = ADMIN ? `<select class="ai" data-st="${esc(t.id)}" aria-label="Statut">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}"${t.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select><br><input class="ai" type="date" data-due="${esc(t.id)}" value="${esc(t.due)}" aria-label="Échéance">` : '';
+      return `<div class="t${t.status === 'done' ? ' done' : ''}"><input type="checkbox" id="c-${esc(t.id)}" data-id="${esc(t.id)}" ${t.status === 'done' || loc ? 'checked' : ''} ${t.status === 'done' && !ADMIN ? 'disabled' : ''} aria-label="Marquer comme fait">
+        <label for="c-${esc(t.id)}"><div class="ti">${esc(t.title)}</div>
+        <div class="meta"><span><i style="background:${esc(w.color)}"></i>${esc(w.name)}</span><span>${esc(t.id)}</span>${t.link ? `<a href="${esc(t.link)}">document</a>` : ''}</div>
+        ${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}</label>
+        <div class="side"><div class="${isLate(t) ? 'late' : ''}">${isLate(t) ? 'en retard · ' : ''}${fmt(t.due)}</div>${ADMIN ? ctl : pill}</div></div>`;
+    }).join('') + '</div>';
+  }
+  $('#tasks').innerHTML = h || '<p class="empty">Aucune tâche dans ce filtre.</p>';
+  document.querySelectorAll('#tasks input[type=checkbox]').forEach(c => c.onchange = () => {
+    if (ADMIN) { const t = D.tasks.find(x => x.id === c.dataset.id); t.status = c.checked ? 'done' : 'todo'; delete local[t.id]; save(); return change(); }
+    if (c.checked) local[c.dataset.id] = 1; else delete local[c.dataset.id]; save(); tasks(); panel();
+  });
+  document.querySelectorAll('#tasks [data-st]').forEach(e => e.onchange = () => { D.tasks.find(x => x.id === e.dataset.st).status = e.value; change(); });
+  document.querySelectorAll('#tasks [data-due]').forEach(e => e.onchange = () => { if (e.value) { D.tasks.find(x => x.id === e.dataset.due).due = e.value; change(); } });
+  $('#addtask').innerHTML = ADMIN ? `<form class="aform" id="atf"><h3>Ajouter une tâche</h3><div class="g">
+    <input class="ai" id="at-title" placeholder="Intitulé de la tâche" required style="grid-column:1/-1">
+    <select class="ai" id="at-who">${D.stakeholders.map(s => `<option value="${esc(s.id)}"${view === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+    <select class="ai" id="at-phase">${D.phases.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+    <input class="ai" id="at-due" type="date" required value="${esc(todayISO())}">
+    <button class="btn pri" type="submit">Ajouter</button></div></form>` : '';
+  if (ADMIN) $('#atf').onsubmit = (e) => { e.preventDefault(); const n = D.tasks.reduce((m, t) => Math.max(m, +(t.id.match(/\d+/) || [0])[0]), 0) + 1;
+    D.tasks.push({ id: 'T' + String(n).padStart(2, '0'), title: $('#at-title').value.trim(), who: $('#at-who').value, phase: $('#at-phase').value, due: $('#at-due').value, status: 'todo' }); change(); toast('Tâche ajoutée'); };
+}
+
+function message() {
+  const ids = Object.keys(local).filter(id => { const t = D.tasks.find(x => x.id === id); return t && t.status !== 'done'; });
+  const lines = ids.map(id => { const t = D.tasks.find(x => x.id === id); return `✓ ${t.id} · ${t.title}`; });
+  const v = view === 'tout' ? '' : ` (${who(view).name})`;
+  return { ids, text: `Mise à jour suivi Areon${v} :\n` + lines.join('\n') };
+}
+function panel() {
+  const { ids, text } = message();
+  const bd = $('#tbadge'); bd.hidden = !ids.length; bd.textContent = ids.length;
+  $('#mine').innerHTML = ids.length ? `<ul>${ids.map(id => `<li>${esc(id)} · ${esc(D.tasks.find(t => t.id === id).title)}</li>`).join('')}</ul>` : '<p class="empty">Rien de coché pour l\'instant.</p>';
+  const num = (D.project.whatsapp || '').replace(/\D/g, '');
+  const a = $('#send'); a.href = `https://wa.me/${num}?text=${encodeURIComponent(text)}`; a.target = '_blank'; a.rel = 'noopener';
+  a.style.pointerEvents = ids.length ? 'auto' : 'none'; a.style.opacity = ids.length ? 1 : .5; a.setAttribute('aria-disabled', ids.length ? 'false' : 'true');
+  $('#copy').disabled = !ids.length; $('#copy').style.opacity = ids.length ? 1 : .5;
+  $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Message copié'); } catch (e) { toast('Copie impossible ici'); } };
+  $('#wahint').textContent = num ? '' : `Numéro WhatsApp de ${D.project.owner} pas encore renseigné : WhatsApp vous laisse choisir le contact.`;
+}
+
+function log() {
+  $('#log').innerHTML = D.updates.map(u => `<li><time>${esc(fmt(u.date))}</time>${esc(u.text)}</li>`).join('');
+  $('#addnote').innerHTML = ADMIN ? `<form class="aform" id="anf"><h3>Ajouter une note au journal</h3><textarea class="ai" id="an-text" required placeholder="Ce qui a changé aujourd'hui"></textarea><div class="row2" style="margin-top:8px"><button class="btn pri" type="submit">Ajouter</button></div></form>` : '';
+  if (ADMIN) $('#anf').onsubmit = (e) => { e.preventDefault(); D.updates.unshift({ date: todayISO(), text: $('#an-text').value.trim() }); change(); toast('Note ajoutée'); };
+  $('#docs').innerHTML = DOCS.map(([h, l]) => `<a href="${esc(h)}">${esc(l)}</a>`).join('');
+  $('#foot').textContent = `${D.project.name} · suivi tenu par ${D.project.owner}. Les cases cochées et les ventes saisies ici restent sur votre appareil tant que ${D.project.owner} ne les a pas confirmées.`;
+}
+
+function vals() {
+  const v = D.tasks.filter(t => t.phase === 'client');
+  $('#vals').innerHTML = v.map(t => {
+    const [k, ...rest] = t.title.split(' : ');
+    const ok = t.status === 'done';
+    return `<div class="val${ok ? ' ok' : ''}"><span class="k">${esc(t.id)} · ${ok ? 'validé' : (isLate(t) ? '<span class="late">en retard</span>' : 'à valider avant le ' + esc(fmt(t.due)))}</span><span class="v">${esc(k)}</span><span class="s">${esc(rest.join(' : '))}</span>${t.link ? `<a href="${esc(t.link)}" style="font-size:13px">document</a>` : ''}</div>`;
+  }).join('');
+}
+
+const TYPES = { voiture: ['Voiture', '#4a7ea6'], maison: ['Maison', '#2f8a55'], duo: ['Duo', '#C9A24A'] };
+const mad = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' MAD';
+const escaleOf = (day) => (D.escales.find(e => day >= e.start && day <= e.end) || {}).site || 'hors escale';
+function sales() {
+  const P = D.products || [], S = D.sales || [];
+  const sold = {}; for (const x of S) sold[x.product] = (sold[x.product] || 0) + (+x.qty || 0);
+  const tot = S.reduce((a, x) => a + (+x.qty || 0), 0);
+  const byType = { voiture: 0, maison: 0, duo: 0 };
+  for (const p of P) byType[p.type] = (byType[p.type] || 0) + (sold[p.id] || 0);
+  const rev = P.reduce((a, p) => a + (p.price ? p.price * (sold[p.id] || 0) : 0), 0);
+  const ranked = [...P].sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0));
+  const best = tot ? ranked[0] : null;
+  const days = [...new Set(S.map(x => x.date))].sort();
+  const homeShare = tot ? Math.round(100 * (byType.maison + byType.duo) / tot) : null;
+  $('#skpis').innerHTML = [
+    [String(tot), 'unités vendues' + (days.length ? ` en ${days.length} jour${days.length > 1 ? 's' : ''}` : '')],
+    [homeShare === null ? '—' : homeShare + ' %', 'part maison et duo (objectif de conversion)'],
+    [best ? best.name : '—', best ? `meilleure vente (${TYPES[best.type][0].toLowerCase()}, ${sold[best.id]} u.)` : 'meilleure vente'],
+    [rev ? mad(rev) : '—', rev ? 'chiffre d\'affaires stand' : 'CA : prix à valider (V3)'],
+  ].map(([b, t]) => `<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+  $('#inv').innerHTML = `<thead><tr><th>Type</th><th>Produit</th><th class="hm">Format</th><th class="n hm">Prix</th><th class="n hm">Stock départ</th><th class="n">Vendus</th><th class="n">Restant</th><th class="hm">Stock</th></tr></thead><tbody>` +
+    ranked.map((p, i) => {
+      const so = sold[p.id] || 0, st = p.stock == null ? null : +p.stock, left = st == null ? null : st - so;
+      const pct = st ? Math.max(0, left / st * 100) : 0, low = st && left / st < 0.2;
+      return `<tr class="${best && i === 0 && so ? 'best' : ''}"><td><span class="typ ${esc(p.type)}">${esc(TYPES[p.type][0])}</span></td><td><b>${esc(p.name)}</b><span class="sm">${esc(p.format)}${p.price ? ' · ' + esc(mad(p.price)) : ''}</span></td><td class="hm">${esc(p.format)}</td>
+        <td class="n hm">${p.price ? esc(mad(p.price)) : '—'}</td><td class="n hm">${st == null ? '—' : st}</td><td class="n"><b>${so}</b></td>
+        <td class="n${low ? ' late' : ''}">${left == null ? '—' : left}${low ? '<span class="sm">à réassortir</span>' : ''}</td>
+        <td class="hm">${st ? `<div class="stockbar${low ? ' low' : ''}"><b style="width:${pct}%"></b></div>` : ''}</td></tr>`;
+    }).join('') + '</tbody>';
+  $('#pnote').textContent = D.project.products_note || '';
+  $('#prodedit').innerHTML = ADMIN ? `<div class="aform" style="margin-top:14px"><h3>Prix et stock de départ (admin)</h3><div class="prow" style="color:var(--mut);font-size:13px"><span>Produit</span><span>Prix MAD</span><span>Stock</span></div>${P.map(p => `<div class="prow"><span><span class="typ ${esc(p.type)}" style="margin-right:6px">${esc(TYPES[p.type][0])}</span>${esc(p.name)}</span><input class="ai" type="number" min="0" inputmode="decimal" data-price="${esc(p.id)}" value="${p.price ?? ''}" aria-label="Prix"><input class="ai" type="number" min="0" inputmode="numeric" data-stock="${esc(p.id)}" value="${p.stock ?? ''}" aria-label="Stock"></div>`).join('')}</div>` : '';
+  document.querySelectorAll('[data-price],[data-stock]').forEach(i => i.onchange = () => { const p = P.find(x => x.id === (i.dataset.price || i.dataset.stock)); const v = i.value === '' ? null : +i.value; if (i.dataset.price) p.price = v; else p.stock = v; change(); });
+  if (!days.length) { $('#days').innerHTML = `<h3 style="font-size:16px;margin:0 0 6px">Ventes par jour</h3><p class="empty">Les ventes s'afficheront ici dès le premier jour d'escale (${esc(fmt(D.project.opening))}).</p>`; return; }
+  const per = days.map(day => { const r = { day, voiture: 0, maison: 0, duo: 0 }; for (const x of S.filter(y => y.date === day)) { const p = P.find(q => q.id === x.product); if (p) r[p.type] += +x.qty || 0; } r.t = r.voiture + r.maison + r.duo; return r; });
+  const mx = Math.max(...per.map(r => r.t), 1);
+  $('#days').innerHTML = `<h3 style="font-size:16px;margin:0 0 6px">Ventes par jour <span style="font-weight:500;color:var(--mut);font-size:13px">${Object.entries(TYPES).map(([k, [l, c]]) => `<span style="white-space:nowrap;margin-left:10px"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:4px"></i>${l}</span>`).join('')}</span></h3>` +
+    per.slice().reverse().map(r => `<div class="day"><span><b>${esc(fmt(r.day))}</b><br><span style="color:var(--mut);font-size:12px">${esc(escaleOf(r.day))}</span></span><div class="bars" style="width:${r.t / mx * 100}%">${['voiture', 'maison', 'duo'].map(k => r[k] ? `<i style="width:${r[k] / r.t * 100}%;background:${TYPES[k][1]}" title="${esc(TYPES[k][0] + ' : ' + r[k])}"></i>` : '').join('')}</div><b class="n" style="text-align:right">${r.t}</b></div>`).join('');
+}
+
+let draft = {};
+try { draft = JSON.parse(localStorage.getItem('areon-ops-sales') || '{}'); } catch (e) { draft = {}; }
+function entry() {
+  const P = D.products || [];
+  const iso = (dt) => new Date(dt.getTime() - dt.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const dEl = $('#edate'); if (!dEl.value) dEl.value = draft._date || iso(new Date());
+  $('#egrid').innerHTML = P.map(p => `<label for="q-${esc(p.id)}"><span><span class="typ ${esc(p.type)}" style="margin-right:6px">${esc(TYPES[p.type][0])}</span>${esc(p.name)}</span><input type="number" min="0" inputmode="numeric" id="q-${esc(p.id)}" data-id="${esc(p.id)}" value="${esc(draft[p.id] || '')}" placeholder="0"></label>`).join('');
+  const upd = () => {
+    draft._date = dEl.value;
+    document.querySelectorAll('#egrid input').forEach(i => { if (+i.value > 0) draft[i.dataset.id] = +i.value; else delete draft[i.dataset.id]; });
+    try { localStorage.setItem('areon-ops-sales', JSON.stringify(draft)); } catch (e) {}
+    const lines = P.filter(p => draft[p.id]).map(p => `${p.id} ${TYPES[p.type][0]} ${p.name} : ${draft[p.id]}`);
+    const total = P.reduce((a, p) => a + (draft[p.id] || 0), 0);
+    const txt = `Ventes du ${fmt(dEl.value)} · ${escaleOf(dEl.value)} (total ${total}) :\n` + lines.join('\n');
+    $('#eesc').textContent = escaleOf(dEl.value);
+    const num = (D.project.whatsapp || '').replace(/\D/g, '');
+    const a = $('#esend'); a.href = `https://wa.me/${num}?text=${encodeURIComponent(txt)}`; a.target = '_blank'; a.rel = 'noopener';
+    a.style.pointerEvents = lines.length ? 'auto' : 'none'; a.style.opacity = lines.length ? 1 : .5;
+    $('#ecopy').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Ventes copiées'); } catch (e) { toast('Copie impossible ici'); } };
+  };
+  $('#egrid').oninput = upd; dEl.onchange = upd;
+  $('#eclear').onclick = () => { draft = {}; try { localStorage.removeItem('areon-ops-sales'); } catch (e) {} dEl.value = iso(new Date()); entry(); };
+  $('#eadd').hidden = !ADMIN;
+  $('#eadd').onclick = () => {
+    const day = dEl.value; let n = 0;
+    for (const p of P) if (draft[p.id]) { D.sales = (D.sales || []).filter(x => !(x.date === day && x.product === p.id)); D.sales.push({ date: day, product: p.id, qty: draft[p.id] }); n++; }
+    if (!n) return toast('Aucune quantité saisie');
+    draft = {}; try { localStorage.removeItem('areon-ops-sales'); } catch (e) {} change(); entry(); toast(`Ventes du ${fmt(day)} ajoutées`);
+  };
+  upd();
+}
+
+const TABS = ['apercu', 'taches', 'ventes', 'journal'];
+let tab = null;
+function showTab(t, scroll) {
+  tab = TABS.includes(t) ? t : 'apercu';
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.dataset.pane !== tab);
+  document.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  try { sessionStorage.setItem('areon-ops-tab', tab); } catch (e) {}
+  if (scroll) window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab, true));
+
+function route() {
+  const h = location.hash.replace('#', '');
+  view = D.stakeholders.some(s => s.id === h) ? h : 'tout';
+  let saved = null; try { saved = sessionStorage.getItem('areon-ops-tab'); } catch (e) {}
+  if (TABS.includes(h)) showTab(h); else if (!tab) showTab(saved || (view === 'tout' ? 'apercu' : 'taches'));
+  $('#viewname').textContent = view === 'tout' ? 'tous les intervenants' : who(view).name;
+  $('#tasktitle').textContent = view === 'tout' ? 'Tâches' : 'Tâches · ' + who(view).name;
+  const ts = D.tasks.filter(t => view === 'tout' || t.who === view);
+  figures(ts); timeline(); people(); tasks(); panel();
+}
+
+$('#copylink').onclick = async () => { try { await navigator.clipboard.writeText(location.href); toast('Lien copié'); } catch (e) { toast('Copiez l\'adresse de la page'); } };
+addEventListener('hashchange', route);
+
+const todayISO = () => { const t = new Date(); return new Date(t.getTime() - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+let ADMIN = false, ENC = null, RAW = null, dirty = false;
+const b64e = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64d = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const kdf = async (code, salt, iter) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter },
+  await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+const dkey = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function openWrap(code, w) { const k = await kdf(code, b64d(w.salt), ENC.kdf.iter); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(w.iv) }, k, b64d(w.ct))); }
+async function makeWrap(code, raw) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)); const k = await kdf(code, salt, ENC.kdf.iter); return { salt: b64e(salt), iv: b64e(iv), ct: b64e(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, raw)) }; }
+async function decData(enc, raw) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(enc.data.iv) }, await dkey(raw), b64d(enc.data.ct)); return JSON.parse(new TextDecoder().decode(pt)); }
+async function encData(enc, raw, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await dkey(raw), new TextEncoder().encode(JSON.stringify(obj))); return { ...enc, data: { iv: b64e(iv), ct: b64e(ct) } }; }
+const store = { get() { try { return JSON.parse(sessionStorage.getItem('areon-ops-key') || localStorage.getItem('areon-ops-key') || 'null'); } catch (e) { return null; } },
+  set(v, keep) { try { sessionStorage.setItem('areon-ops-key', JSON.stringify(v)); if (keep) localStorage.setItem('areon-ops-key', JSON.stringify(v)); } catch (e) {} },
+  clear() { try { sessionStorage.removeItem('areon-ops-key'); localStorage.removeItem('areon-ops-key'); } catch (e) {} } };
+const getDraft = () => { try { return JSON.parse(localStorage.getItem('areon-ops-draft') || 'null'); } catch (e) { return null; } };
+const setDraft = (v) => { try { v ? localStorage.setItem('areon-ops-draft', JSON.stringify(v)) : localStorage.removeItem('areon-ops-draft'); } catch (e) {} };
+let pending = null;
+let rendering = false;
+async function change() {
+  D.project.updated = todayISO(); dirty = true;
+  setTimeout(() => { if (rendering) return; rendering = true; try { render(); } finally { rendering = false; } }, 0);
+  pending = encData(ENC, RAW, D).then(e => { setDraft(e); return e; });
+}
+function render() {
+  $('#title').textContent = D.project.title; $('#pname').textContent = D.project.name; $('#updated').textContent = fmt(D.project.updated);
+  document.querySelectorAll('.ownr').forEach(e => e.textContent = D.project.owner);
+  log(); vals(); sales(); entry(); route();
+  $('#abar').hidden = !ADMIN;
+  $('#dirtytxt').textContent = dirty ? 'à publier' : 'à jour';
+  $('#pub').disabled = !dirty; $('#pub').style.opacity = dirty ? 1 : .5;
+}
+async function enter(raw, role, draftOk) {
+  RAW = raw; ADMIN = role === 'admin';
+  D = await decData(ENC, RAW); dirty = false;
+  const dr = getDraft();
+  if (dr && dr.data && dr.data.ct !== ENC.data.ct) {
+    if (ADMIN && draftOk) { try { D = await decData(dr, RAW); dirty = true; } catch (e) { setDraft(null); } }
+  } else if (dr) setDraft(null);
+  document.body.classList.remove('locked'); render();
+  window.__state = () => ({ admin: ADMIN, dirty, t03: D.tasks.find(t => t.id === 'T03')?.status, sales: D.sales });
+}
+function modal(html) { $('#mbox').innerHTML = html; $('#modal').classList.add('on'); }
+const closeModal = () => $('#modal').classList.remove('on');
+$('#modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+$('#lockform').onsubmit = async (e) => {
+  e.preventDefault();
+  const code = $('#code').value.trim(); if (!code) return;
+  $('#go').textContent = 'Vérification…'; $('#go').disabled = true; $('#lerr').textContent = '';
+  let ok = null;
+  for (const role of ['admin', 'view']) { try { ok = { role, raw: await openWrap(code, ENC.wraps[role]) }; break; } catch (x) {} }
+  $('#go').textContent = 'Entrer'; $('#go').disabled = false;
+  if (!ok) { $('#lerr').textContent = 'Code incorrect.'; $('#code').select(); return; }
+  store.set({ role: ok.role, raw: b64e(ok.raw) }, $('#remember').checked);
+  $('#code').value = ''; await enter(ok.raw, ok.role, true);
+  if (ok.role === 'admin') toast('Mode admin activé');
+};
+$('#lockbtn').onclick = () => { store.clear(); ADMIN = false; RAW = null; D = null; document.body.classList.add('locked'); setTimeout(() => $('#code').focus(), 50); };
+$('#discard').onclick = async () => { setDraft(null); await enter(RAW, 'admin', false); toast('Modifications annulées'); };
+
+$('#pub').onclick = async () => {
+  const e = await (pending || encData(ENC, RAW, D)); const txt = JSON.stringify(e);
+  const repo = (D.project.repo || '').replace(/\/$/, '');
+  modal(`<h3>Publier les modifications</h3><ol>
+    <li>Copiez le nouveau fichier de données (il reste chiffré).</li>
+    <li>Ouvrez <b>data.enc.json</b> sur GitHub, cliquez sur le crayon pour le modifier.</li>
+    <li>Sélectionnez tout le contenu, collez, puis <b>Commit changes</b>.</li></ol>
+    <div class="row2"><button class="btn pri" id="m-copy" type="button">1 · Copier les données</button>
+    ${repo ? `<a class="btn" style="display:flex;align-items:center;text-decoration:none" href="${esc(repo)}/edit/main/data.enc.json" target="_blank" rel="noopener">2 · Ouvrir sur GitHub</a>` : ''}
+    <button class="btn" id="m-dl" type="button">Télécharger le fichier</button><button class="btn" id="m-close" type="button">Fermer</button></div>
+    <p style="font-size:13px;color:var(--mut);margin-top:14px">Adresse du dépôt GitHub (pour le bouton « Ouvrir ») :</p>
+    <div class="row2" style="margin-top:4px"><input class="ai" id="m-repo" placeholder="https://github.com/compte/areon-ops" value="${esc(repo)}" style="flex:1"><button class="btn" id="m-save" type="button">Enregistrer</button></div>
+    <p style="font-size:13px;color:var(--mut);margin-top:12px">Le site se met à jour 1 à 2 minutes après le commit. Les modifications restent gardées sur cet appareil jusque-là.</p>`);
+  $('#m-copy').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Données copiées'); } catch (x) { toast('Copie impossible : utilisez Télécharger'); } };
+  $('#m-dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = 'data.enc.json'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('#m-close').onclick = closeModal;
+  $('#m-save').onclick = () => { D.project.repo = $('#m-repo').value.trim(); closeModal(); change(); toast('Adresse enregistrée'); };
+};
+
+$('#codesbtn').onclick = () => {
+  modal(`<h3>Changer les codes</h3><p style="font-size:14px;color:var(--mut)">Codes numériques de 8 chiffres ou plus. Après publication, les anciens codes et les appareils restés connectés n'auront plus accès.</p>
+    <form id="cf"><label style="display:block;font-size:14px;margin:10px 0 4px">Code d'accès (intervenants)</label><input class="ai" id="c-view" inputmode="numeric" pattern="[0-9]{8,}" required>
+    <label style="display:block;font-size:14px;margin:10px 0 4px">Code admin</label><input class="ai" id="c-admin" inputmode="numeric" pattern="[0-9]{8,}" required>
+    <div class="row2"><button class="btn pri" type="submit">Appliquer</button><button class="btn" type="button" id="c-close">Fermer</button></div></form>`);
+  $('#c-close').onclick = closeModal;
+  $('#cf').onsubmit = async (e) => {
+    e.preventDefault(); const v = $('#c-view').value, a = $('#c-admin').value;
+    if (v === a) return toast('Les deux codes doivent être différents');
+    const raw = crypto.getRandomValues(new Uint8Array(32));
+    ENC = { ...ENC, wraps: { view: await makeWrap(v, raw), admin: await makeWrap(a, raw) } };
+    RAW = raw; store.set({ role: 'admin', raw: b64e(raw) }, false);
+    closeModal(); await change(); toast('Codes changés : publiez pour les activer');
+  };
+};
+
+fetch('data.enc.json', { cache: 'no-store' }).then(r => r.json()).then(async (enc) => {
+  ENC = enc;
+  const k = store.get();
+  if (k) { try { await enter(b64d(k.raw), k.role, true); return; } catch (e) { store.clear(); } }
+  $('#code').focus();
+}).catch(() => { $('#lerr').textContent = 'Données introuvables (data.enc.json).'; });
+}
+</script>
+</body>
+</html>
